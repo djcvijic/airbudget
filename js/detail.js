@@ -102,9 +102,10 @@ function renderByDay(transactions) {
 
 function renderByCategory(start, end) {
     var entries = getSortedCategoryEntries(start, end);
+    var transactionsInRange = getTransactionsInRange(start, end);
 
     entries.forEach(function (entry) {
-        var transactions = getTransactionsInRange(start, end)
+        var transactions = transactionsInRange
             .filter(function (t) { return t.categoryId === entry.id; });
 
         if (transactions.length === 0) {

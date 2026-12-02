@@ -306,13 +306,17 @@ function getTransactionsInRange(start, end) {
 // sign. Net spend here stays a signed value (positive = net expense,
 // negative = net income) since everything downstream (sorting, over-max,
 // progress bars, totals) already relies on that convention.
-function getCategorySpend(categoryId, start, end) {
+function spendFromTransactions(categoryId, transactions) {
     var category = getCategoryById(categoryId);
     var sign = category && category.type === "income" ? -1 : 1;
 
-    return sign * getTransactionsInRange(start, end)
+    return sign * transactions
         .filter(function (t) { return t.categoryId === categoryId; })
         .reduce(function (sum, t) { return sum + t.amount; }, 0);
+}
+
+function getCategorySpend(categoryId, start, end) {
+    return spendFromTransactions(categoryId, getTransactionsInRange(start, end));
 }
 
 // Frecency: each transaction contributes a weight that halves every
@@ -353,7 +357,7 @@ function getSortedCategoryEntries(start, end) {
     var scores = categoryFrecencyScores();
     var transactionsInRange = getTransactionsInRange(start, end);
     var entries = state.categories.filter(isVisibleCategory).map(function (cat) {
-        var spend = getCategorySpend(cat.id, start, end);
+        var spend = spendFromTransactions(cat.id, transactionsInRange);
         return {
             id: cat.id,
             name: cat.name,
