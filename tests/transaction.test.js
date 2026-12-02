@@ -384,6 +384,17 @@ suite("transaction screen", function () {
         assertEqual(win.transactionCommentSuggestionEl.style.display, "none", "typing it out in full hides it again");
     });
 
+    test("a comment with leading/trailing whitespace is trimmed before saving", async function () {
+        var win = await freshApp(seededForTransactions());
+        tileAddZone(win, "cat-groceries").click();
+        typeTransactionAmount(win, "10");
+        setValue(win.transactionCommentInput, "  weekly shop  ");
+
+        win.document.getElementById("transaction-save-button").click();
+
+        assertEqual(win.state.transactions[0].comment, "weekly shop");
+    });
+
     test("tapping the suggestion fills the comment field, and reopening the screen doesn't leak it into a new session", async function () {
         var win = await freshApp(seededForTransactions({
             transactions: [baseTransaction({ id: "txn-1", categoryId: "cat-groceries", comment: "Bus pass" })]

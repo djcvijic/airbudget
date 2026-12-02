@@ -53,7 +53,7 @@ function openMostRecentReport() {
 // Only called with a set budget/expectation — the || 0 fallback is for the
 // tests, which also exercise unbudgeted entries directly.
 function isReportProblem(entry) {
-    return entry.type === "expense" ? entry.spend > (entry.max || 0) : -entry.spend < (entry.max || 0);
+    return entry.type === "expense" ? entry.spend > (entry.max || 0) * EXPENSE_TOLERANCE : -entry.spend < (entry.max || 0) * INCOME_TOLERANCE;
 }
 
 // Only the balance is colored — the operands are just its inputs, not
@@ -158,8 +158,8 @@ function openReportModal() {
 
     // Unbudgeted categories have no threshold of their own to fail, so they
     // only show when their type overall caused the shortfall.
-    var expensesOverBudget = actualExpense > expectedTotals.expense;
-    var incomeUnderExpected = actualIncome < expectedTotals.income;
+    var expensesOverBudget = actualExpense > expectedTotals.expense * EXPENSE_TOLERANCE;
+    var incomeUnderExpected = actualIncome < expectedTotals.income * INCOME_TOLERANCE;
 
     applyCategoryTilesViewMode(reportProblemTilesEl);
     reportProblemTilesEl.innerHTML = "";

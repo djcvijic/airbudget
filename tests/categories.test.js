@@ -260,6 +260,17 @@ suite("categories screen: reopened (non-forced) editing", function () {
         assertTrue(win.toastEl.textContent.length > 0);
     });
 
+    test("a name with leading/trailing whitespace is trimmed before applying", async function () {
+        var win = await openReopenedCategories();
+        var row = win.categoryRowsEl.querySelector('.category-row[data-id="cat-groceries"]');
+        setValue(row.querySelector(".category-row-name"), "  Food & Drink  ");
+
+        win.categoriesDoneButton.click();
+
+        var saved = win.state.categories.filter(function (c) { return c.id === "cat-groceries"; })[0];
+        assertEqual(saved.name, "Food & Drink");
+    });
+
     test("auto-create is hidden with any categories, reappears at zero, and adds every template", async function () {
         var win = await openReopenedCategories();
         assertEqual(win.categoriesAutoCreateButton.style.display, "none", "hidden while categories exist");

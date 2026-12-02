@@ -9,6 +9,11 @@ var META_KEY = "airbudget-meta-v1";
 var CATEGORIES_KEY = "airbudget-categories-v1";
 var TRANSACTIONS_KEY = "airbudget-transactions-v1";
 
+// Tolerance avoids flagging trivial overshoots/undershoots as real budget problems.
+var TOLERANCE = 0.02;
+var EXPENSE_TOLERANCE = 1 + TOLERANCE;
+var INCOME_TOLERANCE = 1 - TOLERANCE;
+
 function defaultState() {
     return { schemaVersion: 39, period: null, currency: null, categories: [], transactions: [], detailMode: "day", categoryTilesViewMode: "grid", theme: "light", goalAmount: null, goalSetDate: null, lastSeenReport: null };
 }
@@ -360,7 +365,7 @@ function getSortedCategoryEntries(start, end) {
             hasTransactions: transactionsInRange.some(function (t) { return t.categoryId === cat.id; }),
             // Income has no over-budget warning: more income than expected
             // isn't a problem, only more expense than budgeted is.
-            overMax: cat.type === "expense" && cat.max != null && spend > cat.max
+            overMax: cat.type === "expense" && cat.max != null && spend > cat.max * EXPENSE_TOLERANCE
         };
     });
     entries.sort(compareByFrecency(scores));
